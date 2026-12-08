@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 mrzephyrzero
+id = "IC-07"
+project = "invariant-court"
+title = "Render the docket as text and Markdown"
+depends = ["IC-01"]
+writes = ["src/invariant_court/render.py"]
+reads = ["tests/test_render.py", "src/invariant_court/case.py"]
+test = "{python} -m pytest -q -p no:cacheprovider tests/test_render.py"
+spec = '''
+Module invariant_court.render, stdlib only.
+
+docket_markdown(cases: list[Case], day: date) -> str
+  First line exactly "## Invariant Court docket, YYYY-MM-DD", blank line, then a numbered list.
+  Item i: "i. <scenario>" followed by an indented line:
+  "   Rule it: `court rule <fp> bug` or `court rule <fp> intended`"
+  With no cases write "Nothing to rule on today." instead of the list.
+  End with the italic line: "_One small docket a day. Each ruling becomes a regression test via `court export`._"
+docket_text(cases: list[Case], day: date) -> str
+  Same content for a terminal: title "Invariant Court docket, YYYY-MM-DD", then per case
+  "i. <scenario>" and "   [<fp>] court rule <fp> bug | intended". No cases: "Nothing to rule on today."
+'''

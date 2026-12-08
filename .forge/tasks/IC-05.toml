@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 mrzephyrzero
+id = "IC-05"
+project = "invariant-court"
+title = "Court store: cases, rulings and the daily docket"
+depends = ["IC-01"]
+writes = ["src/invariant_court/store.py"]
+reads = ["tests/test_store.py", "src/invariant_court/case.py"]
+test = "{python} -m pytest -q -p no:cacheprovider tests/test_store.py"
+spec = '''
+Module invariant_court.store. Persist in <root>/.court/ as pretty JSON (indent=2):
+cases.json = list of Case.to_dict() in first-seen order; rulings.json = {fingerprint: {"verdict","note","date"}}.
+Create the folder lazily on first write. Missing files mean empty.
+
+class CourtError(Exception)
+class Court:
+  __init__(self, root: Path | str)
+  cases() -> list[Case]
+  record(cases: list[Case]) -> list[Case]   # append unseen fingerprints, return only the new ones, in input order
+  rulings() -> dict
+  rule(prefix: str, verdict: str, note: str = "", today: date | None = None) -> None
+     verdict must be "bug" or "intended", prefix at least 4 chars and matching exactly one known
+     fingerprint, otherwise CourtError. Stores {"verdict", "note", "date": today.isoformat()}
+     (today defaults to date.today()).
+  pending() -> list[Case]                   # known cases without a ruling, first-seen order
+  docket(size: int = 3, today: date | None = None) -> list[Case]
+     The throttle: rulings dated today use up seats. Return pending()[: max(0, size - ruled_today)].
+'''

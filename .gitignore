@@ -1,0 +1,9 @@
+.forge/runs/
+__pycache__/
+*.egg-info/
+.court/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.venv/
+.handoff/

@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 mrzephyrzero
+id = "IC-02"
+project = "invariant-court"
+title = "invariant() decorator"
+writes = ["src/invariant_court/invariants.py"]
+reads = ["tests/test_invariants.py", "src/invariant_court/__init__.py"]
+test = "{python} -m pytest -q -p no:cacheprovider tests/test_invariants.py"
+spec = '''
+Module invariant_court.invariants. Users declare properties a function must keep:
+
+    @invariant("total is never negative", lambda result, **kw: result >= 0)
+    def cart_total(prices: list[int], discount_percent: int) -> float: ...
+
+- invariant(name: str, check: Callable[..., bool]) returns a decorator that returns the SAME function object
+  (do not wrap it), after storing (name, check) in the attribute __court_invariants__.
+- Stacked decorators must be listed in source order (top decorator first). The bottom decorator runs first,
+  so prepend.
+- invariants_of(func) -> list[tuple[str, Callable]]: a new list, [] if none.
+- check is called as check(result, **arguments) by other modules; you do not call it here.
+__init__.py already re-exports invariant and invariants_of; do not edit it.
+'''

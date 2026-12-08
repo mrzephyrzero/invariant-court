@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 mrzephyrzero
+id = "IC-09"
+project = "invariant-court"
+title = "README, GitHub Action and CI workflow"
+depends = ["IC-08"]
+writes = ["README.md", "action.yml", ".github/workflows/ci.yml"]
+reads = ["tests/test_docs.py", "pyproject.toml", "src/invariant_court/cli.py", "examples/shop.py"]
+test = "{python} -m pytest -q -p no:cacheprovider tests/test_docs.py"
+spec = '''
+Make the repository presentable as an open-source portfolio project. English, concise, no marketing fluff.
+
+README.md sections (as "## " headings, in this order): Why, How it works, Install, Quick start, Rulings,
+GitHub Action, Design notes, License.
+- Why: AI writes code faster than people can read it. Property-based testing finds edge cases, but a wall of
+  failures gets ignored. Invariant Court shows a few cases a day as plain sentences and asks one question per
+  case: bug or intended?
+- Quick start uses examples/shop.py: `court hunt shop:average shop:cart_total`, `court docket`,
+  `court rule <fp> bug`, `court export`. Show realistic output.
+- Design notes: one case per distinct failure (fingerprint), the daily throttle, rulings stored in .court/ and
+  meant to be committed, generated tests as the durable outcome. No secrets, no network.
+- License: Apache-2.0, see LICENSE.
+action.yml: composite action with inputs targets (required), size (default "3"), python-version (default "3.12").
+  Steps: actions/setup-python@v5, pip install invariant-court, run court hunt with the targets, then
+  court docket --format markdown --size <size> >> "$GITHUB_STEP_SUMMARY".
+.github/workflows/ci.yml: on push and pull_request; matrix python 3.10, 3.11, 3.12, 3.13;
+  pip install -e ".[dev]"; ruff check .; ruff format --check .; pytest -q.
+'''

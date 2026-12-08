@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 mrzephyrzero
+name: "Invariant Court"
+description: "Run invariant court on your code"
+
+inputs:
+  targets:
+    description: "Targets to hunt for cases"
+    required: true
+  size:
+    description: "Number of cases to show in docket"
+    default: "3"
+  python-version:
+    description: "Python version to use"
+    default: "3.12"
+
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+    - run: pip install invariant-court
+      shell: bash
+    - run: court hunt ${{ inputs.targets }}
+      shell: bash
+    - run: court docket --format markdown --size ${{ inputs.size }} >> "$GITHUB_STEP_SUMMARY"
+      shell: bash

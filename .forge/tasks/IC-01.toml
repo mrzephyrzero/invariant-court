@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 mrzephyrzero
+id = "IC-01"
+project = "invariant-court"
+title = "Case model with fingerprint and plain-language scenario"
+writes = ["src/invariant_court/case.py"]
+reads = ["tests/test_case.py"]
+test = "{python} -m pytest -q -p no:cacheprovider tests/test_case.py"
+spec = '''
+A Case is one distinct failure found in a target function. Write module invariant_court.case with:
+
+@dataclass(frozen=True) class Case, fields in this order:
+  target: str        # "module:function", e.g. "shop:average"
+  kind: str          # "crash" or "invariant"
+  detail: str        # exception class name for crash, invariant name for invariant
+  inputs: dict[str, str]   # parameter name -> repr() of the value; declare with field(hash=False)
+  message: str = ""  # exception text, or "returned <repr>" for invariants
+
+- property fingerprint -> str: first 12 hex chars of sha256 of f"{target}|{kind}|{detail}".
+  Inputs and message are NOT part of it (one case per distinct failure).
+- to_dict() -> dict: all fields plus "fingerprint". from_dict(d) classmethod: inverse (ignore "fingerprint").
+- scenario() -> str, exact formats (function name = part after ":"; args joined as "k=v" with ", "):
+  crash:     "Calling average(values=[]) raised ZeroDivisionError: division by zero."
+  invariant: "Calling cart_total(prices=[1], discount_percent=200) broke the rule 'total is never negative': returned -1.0."
+Stdlib only.
+'''

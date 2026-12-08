@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 mrzephyrzero
+id = "IC-10"
+project = "invariant-court"
+title = "Cleanup pass: modern typing, ruff-clean, small CLI wording fix"
+depends = ["IC-06"]
+writes = ["src/invariant_court/invariants.py", "src/invariant_court/render.py", "src/invariant_court/store.py", "src/invariant_court/cli.py"]
+reads = ["pyproject.toml"]
+test = "{python} -m pytest -q -p no:cacheprovider"
+spec = '''
+Behaviour must not change: the whole test suite must stay green. Rewrite the four files below so they are clean,
+idiomatic Python 3.10+ and pass `ruff check` with the rules in pyproject.toml (E, F, I, UP, B; line length 110).
+
+- invariants.py: use collections.abc.Callable and builtin list/tuple generics; no unused imports. Do not mutate a
+  list that may be shared: build a new list when prepending (func.__court_invariants__ = [(name, check), *old]).
+- render.py: builtin list generics; keep every output string exactly the same, split long lines with
+  implicit string concatenation or local variables.
+- store.py: remove the empty `if TYPE_CHECKING: pass` block and any unused import. Keep the dataclass or use a plain
+  class, but keep Court(root: Path | str), record() deduplication and every behaviour.
+- cli.py: export must print "Wrote 1 regression test to <path>" in the singular when the count is 1
+  ("tests" otherwise). rule must print the full 12-character fingerprint: find it with
+  [c.fingerprint for c in court.cases() if c.fingerprint.startswith(prefix)][0] after court.rule() succeeds.
+
+The current version of each file is shown below: start from it and keep its behaviour.
+'''

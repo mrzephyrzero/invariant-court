@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 mrzephyrzero
+id = "IC-08"
+project = "invariant-court"
+title = "court CLI"
+depends = ["IC-04", "IC-05", "IC-06", "IC-07"]
+writes = ["src/invariant_court/cli.py"]
+reads = ["tests/test_cli.py", "src/invariant_court/discover.py", "src/invariant_court/hunt.py", "src/invariant_court/store.py", "src/invariant_court/export.py", "src/invariant_court/render.py"]
+test = "{python} -m pytest -q -p no:cacheprovider tests/test_cli.py"
+spec = '''
+Module invariant_court.cli with main(argv: list[str] | None = None) -> int (argparse, prog "court").
+Global option --dir (default "."): project root holding .court/.
+Subcommands:
+  hunt TARGET [TARGET ...] [--max-examples N=200] [--seed S=0]
+       records hunt() results in the Court; prints "<n> new case" or "<n> new cases".
+  docket [--size 3] [--format text|markdown]   prints docket_text/docket_markdown for date.today().
+  rule FINGERPRINT {bug,intended} [--note TEXT]   prints "Ruled <fp12>: <verdict>".
+  export [--out tests/test_court_regressions.py]   prints "Wrote <n> regression tests to <path>".
+TargetError and CourtError: print "court: <message>" to stderr and return 2. Success returns 0.
+Add the usual  if __name__ == "__main__": raise SystemExit(main())
+'''

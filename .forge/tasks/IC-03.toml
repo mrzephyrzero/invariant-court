@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 mrzephyrzero
+id = "IC-03"
+project = "invariant-court"
+title = "Load a target and build Hypothesis strategies from type hints"
+writes = ["src/invariant_court/discover.py"]
+reads = ["tests/test_discover.py", "examples/shop.py"]
+test = "{python} -m pytest -q -p no:cacheprovider tests/test_discover.py"
+spec = '''
+Module invariant_court.discover (dependency: hypothesis).
+
+class TargetError(Exception)
+
+load_target(spec: str) -> Callable
+- spec is exactly "module:attribute": split on ":"; must give exactly 2 non-empty parts, else TargetError.
+- importlib.import_module(module); ImportError -> TargetError (chain with "from").
+- missing attribute or a non-callable attribute -> TargetError.
+
+strategies_for(func) -> dict[str, SearchStrategy]
+- For every parameter in inspect.signature(func), in order, use typing.get_type_hints(func) and
+  hypothesis.strategies.from_type(hint). Ignore the "return" hint.
+- A parameter without annotation -> TargetError whose message contains the parameter name.
+'''

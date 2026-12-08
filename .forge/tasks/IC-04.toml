@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 mrzephyrzero
+id = "IC-04"
+project = "invariant-court"
+title = "hunt(): run generated inputs and collect distinct failures"
+depends = ["IC-01", "IC-02", "IC-03"]
+writes = ["src/invariant_court/hunt.py"]
+reads = ["tests/test_hunt.py", "src/invariant_court/case.py", "src/invariant_court/discover.py", "src/invariant_court/invariants.py", "examples/shop.py"]
+test = "{python} -m pytest -q -p no:cacheprovider tests/test_hunt.py"
+spec = '''
+Module invariant_court.hunt.
+
+hunt(spec: str, max_examples: int = 200, seed: int = 0, ignore: tuple[type[BaseException], ...] = ()) -> list[Case]
+
+1. func = load_target(spec); strats = strategies_for(func); invs = invariants_of(func).
+2. Define an inner function run(**kw) decorated, outermost first, with:
+     @hypothesis.seed(seed)
+     @settings(max_examples=max_examples, database=None, deadline=None,
+               phases=[Phase.generate], suppress_health_check=list(HealthCheck))
+     @given(**strats)
+   and call run() once. run must NEVER raise: it records failures instead.
+3. Inside run: inputs = {name: repr(value)}. Call func(**kw).
+   - exception listed in ignore: skip this example.
+   - any other Exception e: Case(spec, "crash", type(e).__name__, inputs, str(e)).
+   - otherwise for each (name, check) in invs: ok = check(result, **kw), message f"returned {result!r}".
+     If check itself raises e: ok = False, message f"check raised {type(e).__name__}: {e}".
+     Not ok -> Case(spec, "invariant", name, inputs, message).
+4. Keep ONE case per fingerprint: the one whose total length of input reprs is smallest (ties: keep first).
+5. Return the kept cases sorted by (kind, detail).
+'''
